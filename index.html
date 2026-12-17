@@ -25,7 +25,7 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.25);
+      background: rgba(0, 0, 0, 0.10);
       z-index: 1;
     }
     .wrap {
@@ -40,13 +40,13 @@
     }
     .card {
       width: 100%;
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255,255,255,0.55);
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.45);
       border-radius: 20px;
       padding: 28px;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.20);
     }
     h1 {
       margin: 0 0 8px;
@@ -186,7 +186,7 @@
 </head>
 <body>
   <video class="bg-video" autoplay muted loop playsinline preload="auto">
-    <source src="black-white-ink-flow-live-wallpaper-wallsflow-com.mp4" type="video/mp4">
+    <source src="bg.mp4" type="video/mp4">
   </video>
   <div class="overlay"></div>
 
@@ -200,7 +200,7 @@
         <button id="pickFiles" type="button">Dateien auswählen</button>
         <button id="pickFolder" type="button">Ganzen Ordner auswählen</button>
       </div>
-      <p class="hint">Für iPad/iPhone: einfach die Buttons benutzen. Beim Ordner im Dateidialog den Ordner auswählen und dann auf „Öffnen“ tippen (nicht in den Ordner hineingehen).</p>
+      <p class="hint">Tipp: Wenn „Ordner auswählen“ im Dateidialog nicht funktioniert, einfach im Ordner alle Dateien markieren und „Dateien auswählen“ nutzen.</p>
 
       <input id="fileInput" type="file" multiple class="hidden">
       <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden">
