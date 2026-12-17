@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dateien oder ganze Ordner einfach an Liam senden. Upload läuft über gofile.io und erzeugt einen teilbaren Link.">
+  <meta name="theme-color" content="#1a1a1a">
   <title>Dateien an Liam senden</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A4%3C/text%3E%3C/svg%3E">
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; min-height: 100%; }
@@ -25,7 +28,7 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.10);
+      background: rgba(0, 0, 0, 0.38);
       z-index: 1;
     }
     .wrap {
@@ -40,13 +43,13 @@
     }
     .card {
       width: 100%;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.45);
+      border: 1px solid rgba(255,255,255,0.5);
       border-radius: 20px;
       padding: 28px;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.20);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.28);
     }
     h1 {
       margin: 0 0 8px;
@@ -73,10 +76,10 @@
       gap: 12px;
       margin-bottom: 10px;
     }
-    button {
+    button, .btnlink {
       appearance: none;
       border: 1px solid rgba(0,0,0,0.15);
-      background: rgba(255,255,255,0.75);
+      background: rgba(255,255,255,0.82);
       color: #111;
       padding: 14px 18px;
       border-radius: 12px;
@@ -84,9 +87,14 @@
       cursor: pointer;
       transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
       min-width: 190px;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      font-family: inherit;
+      line-height: 1.2;
     }
-    button:hover { transform: translateY(-1px); background: rgba(255,255,255,0.95); }
-    button:active { transform: translateY(0); }
+    button:hover, .btnlink:hover { transform: translateY(-1px); background: rgba(255,255,255,0.98); }
+    button:active, .btnlink:active { transform: translateY(0); }
     button.primary {
       background: #111;
       color: #fff;
@@ -94,19 +102,56 @@
       font-weight: 600;
     }
     button.primary:hover { background: #333; }
+    button.danger {
+      background: rgba(176, 0, 32, 0.08);
+      color: #8a0019;
+      border-color: rgba(176, 0, 32, 0.25);
+    }
     button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    button:focus-visible, .btnlink:focus-visible, .dropzone:focus-visible {
+      outline: 3px solid #5a7cff;
+      outline-offset: 2px;
+    }
     .hint {
       margin: 6px 0 0;
       font-size: 14px;
       color: #444;
     }
+    .privacy-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #444;
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+    .privacy-note strong { color: #222; }
     .hidden { display: none !important; }
     .section { margin-top: 22px; }
+    .dropzone {
+      margin-top: 14px;
+      border: 2px dashed rgba(0,0,0,0.22);
+      border-radius: 14px;
+      padding: 18px 16px;
+      text-align: center;
+      color: #444;
+      background: rgba(255,255,255,0.45);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .dropzone.dragover {
+      background: rgba(90, 124, 255, 0.10);
+      border-color: #5a7cff;
+      transform: scale(1.01);
+    }
+    .dropzone strong { color: #222; display: block; margin-bottom: 4px; font-size: 15px; }
+    .dropzone span { font-size: 13px; }
     .list {
       margin-top: 10px;
       border: 1px solid rgba(0,0,0,0.1);
       border-radius: 12px;
-      max-height: 260px;
+      max-height: 280px;
       overflow: auto;
       background: rgba(255,255,255,0.6);
     }
@@ -120,9 +165,30 @@
       font-size: 14px;
     }
     .file:last-child { border-bottom: none; }
-    .name { word-break: break-word; flex: 1; }
-    .meta { display: flex; align-items: center; gap: 10px; }
+    .name-wrap { flex: 1; min-width: 0; }
+    .name { word-break: break-word; }
+    .file-status {
+      margin-top: 3px;
+      font-size: 12px;
+      color: #666;
+    }
+    .file-status.ok { color: #0a7a33; }
+    .file-status.err { color: #b00020; }
+    .file-status.busy { color: #2f5bd1; }
+    .meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
     .size { color: #555; white-space: nowrap; }
+    .badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.06);
+      color: #444;
+      white-space: nowrap;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .badge.ok { background: rgba(10,122,51,0.1); color: #0a7a33; border-color: rgba(10,122,51,0.2); }
+    .badge.err { background: rgba(176,0,32,0.08); color: #b00020; border-color: rgba(176,0,32,0.18); }
+    .badge.busy { background: rgba(47,91,209,0.1); color: #2f5bd1; border-color: rgba(47,91,209,0.2); }
     .remove {
       border: 1px solid rgba(0,0,0,0.15);
       background: rgba(255,255,255,0.8);
@@ -156,6 +222,7 @@
       color: #333;
       white-space: pre-wrap;
       min-height: 20px;
+      line-height: 1.45;
     }
     .status.err { color: #b00020; }
     .status.ok { color: #0a7a33; }
@@ -163,7 +230,7 @@
       margin-top: 20px;
       padding: 16px;
       border: 1px solid rgba(10, 122, 51, 0.2);
-      background: rgba(240, 255, 246, 0.9);
+      background: rgba(240, 255, 246, 0.92);
       border-radius: 14px;
     }
     .linkbox {
@@ -171,7 +238,7 @@
       padding: 12px;
       border: 1px solid rgba(0,0,0,0.12);
       border-radius: 10px;
-      background: rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.95);
       word-break: break-all;
       font-size: 14px;
     }
@@ -181,29 +248,34 @@
       gap: 10px;
       margin-top: 12px;
     }
-    a.btnlink {
-      display: inline-block;
-      padding: 14px 18px;
-      border: 1px solid rgba(0,0,0,0.15);
-      border-radius: 12px;
-      background: rgba(255,255,255,0.75);
-      color: #111;
-      text-decoration: none;
-      font-size: 16px;
+    .noscript {
+      margin: 16px;
+      padding: 12px 14px;
+      background: #fff3cd;
+      color: #5c4500;
+      border-radius: 10px;
+      border: 1px solid #f0d98a;
+      position: relative;
+      z-index: 5;
+      font-family: system-ui, -apple-system, sans-serif;
     }
     @media (max-width: 600px) {
       .card { padding: 20px; }
-      .buttons button, .row button, .row a.btnlink { width: 100%; min-width: 0; }
+      .buttons button, .row button, .row .btnlink, button, .btnlink { width: 100%; min-width: 0; }
       .file { align-items: flex-start; flex-direction: column; }
-      .meta { width: 100%; justify-content: space-between; }
+      .meta { width: 100%; justify-content: space-between; flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body>
-  <video class="bg-video" autoplay muted loop playsinline preload="auto">
+  <video class="bg-video" id="bgVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" disablepictureinpicture>
     <source src="bg.webm" type="video/webm">
   </video>
-  <div class="overlay"></div>
+  <div class="overlay" aria-hidden="true"></div>
+  <noscript><div class="noscript">Diese Seite benötigt JavaScript, um Dateien hochzuladen.</div></noscript>
 
   <div class="wrap">
     <div class="card">
@@ -217,33 +289,47 @@
       </div>
       <p class="hint">Tipp: Wenn „Ordner auswählen“ im Dateidialog nicht funktioniert, einfach im Ordner alle Dateien markieren und „Dateien auswählen“ nutzen.</p>
 
-      <input id="fileInput" type="file" multiple class="hidden">
-      <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Dateien hier ablegen oder klicken, um Dateien auszuwählen">
+        <strong>Dateien hierher ziehen</strong>
+        <span>oder klicken, um Dateien auszuwählen</span>
+      </div>
+
+      <input id="fileInput" type="file" multiple class="hidden" aria-hidden="true">
+      <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden" aria-hidden="true">
 
       <div id="fileListWrap" class="section hidden">
         <div class="label">Ausgewählte Dateien</div>
-        <div id="files" class="list"></div>
+        <div id="files" class="list" aria-label="Liste der ausgewählten Dateien"></div>
         <div id="summary" class="summary"></div>
         <div class="buttons" style="margin-top:14px;">
           <button id="uploadBtn" class="primary" type="button">Hochladen</button>
+          <button id="retryBtn" type="button" class="hidden">Fehlgeschlagene erneut versuchen</button>
           <button id="clearBtn" type="button">Auswahl leeren</button>
         </div>
       </div>
 
       <div id="progressWrap" class="section hidden">
-        <div class="progress"><div id="barFill" class="bar"></div></div>
-        <div id="status" class="status"></div>
+        <div class="progress" aria-hidden="true"><div id="barFill" class="bar"></div></div>
+        <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+        <div class="buttons" style="margin-top:12px;">
+          <button id="cancelBtn" type="button" class="danger hidden">Upload abbrechen</button>
+        </div>
       </div>
 
-      <div id="result" class="result hidden">
+      <div id="result" class="result hidden" tabindex="-1">
         <strong>Fertig hochgeladen</strong>
         <div style="margin-top:6px;">Bitte diesen Link an Liam schicken:</div>
         <div id="linkBox" class="linkbox"></div>
         <div class="row">
           <button id="copyBtn" type="button">Link kopieren</button>
-          <a id="openLink" class="btnlink" href="#" target="_blank" rel="noopener">Link öffnen</a>
+          <a id="openLink" class="btnlink" href="#" target="_blank" rel="noopener noreferrer">Link öffnen</a>
+          <button id="newUploadBtn" type="button">Neuer Upload</button>
         </div>
-        <div id="copyNote" class="status"></div>
+        <div id="copyNote" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+      </div>
+
+      <div class="privacy-note">
+        <strong>Hinweis:</strong> Die Dateien werden direkt über <strong>gofile.io</strong> (Drittanbieter) hochgeladen. Der erstellte Link ist für alle zugänglich, die ihn erhalten.
       </div>
     </div>
   </div>
@@ -252,26 +338,38 @@
     const pickFolder = document.getElementById('pickFolder');
     const fileInput = document.getElementById('fileInput');
     const folderInput = document.getElementById('folderInput');
+    const dropzone = document.getElementById('dropzone');
     const fileListWrap = document.getElementById('fileListWrap');
     const filesEl = document.getElementById('files');
     const summaryEl = document.getElementById('summary');
     const uploadBtn = document.getElementById('uploadBtn');
+    const retryBtn = document.getElementById('retryBtn');
     const clearBtn = document.getElementById('clearBtn');
     const progressWrap = document.getElementById('progressWrap');
     const barFill = document.getElementById('barFill');
     const statusEl = document.getElementById('status');
+    const cancelBtn = document.getElementById('cancelBtn');
     const resultEl = document.getElementById('result');
     const linkBox = document.getElementById('linkBox');
     const copyBtn = document.getElementById('copyBtn');
     const openLink = document.getElementById('openLink');
     const copyNote = document.getElementById('copyNote');
+    const newUploadBtn = document.getElementById('newUploadBtn');
+    const bgVideo = document.getElementById('bgVideo');
 
     let selected = [];
+    let isUploading = false;
+    let currentXhr = null;
+    let cancelRequested = false;
+    let folderId = null;
+    let token = null;
+    let downloadPage = null;
+    let nextId = 1;
 
     function fmtBytes(n) {
-      if (n === 0) return '0 B';
+      if (!Number.isFinite(n) || n <= 0) return '0 B';
       const u = ['B','KB','MB','GB','TB'];
-      const i = Math.floor(Math.log(n) / Math.log(1024));
+      const i = Math.min(u.length - 1, Math.floor(Math.log(n) / Math.log(1024)));
       const v = n / Math.pow(1024, i);
       return v.toFixed(v >= 10 || i === 0 ? 0 : 1) + ' ' + u[i];
     }
@@ -280,62 +378,103 @@
       return (f.webkitRelativePath || f.name) + '|' + f.size + '|' + f.lastModified;
     }
 
-    function addFiles(list) {
-      const seen = new Set(selected.map(fileKey));
-      for (const f of Array.from(list || [])) {
-        const k = fileKey(f);
-        if (!seen.has(k)) {
-          selected.push(f);
-          seen.add(k);
-        }
-      }
-      render();
+    function makeItem(file) {
+      return { id: nextId++, file, status: 'queued', error: '', uploadedBytes: 0 };
+    }
+
+    function getPath(item) {
+      return item.file.webkitRelativePath || item.file.name;
+    }
+
+    function hasFailures() {
+      return selected.some(item => item.status === 'error');
+    }
+
+    function updateActionButtons() {
+      retryBtn.classList.toggle('hidden', !hasFailures() || isUploading);
+    }
+
+    function statusLabel(item) {
+      if (item.status === 'uploading') return { text: 'Wird hochgeladen…', cls: 'busy', badge: 'Läuft' };
+      if (item.status === 'done') return { text: 'Hochgeladen', cls: 'ok', badge: 'Fertig' };
+      if (item.status === 'error') return { text: item.error ? ('Fehler: ' + item.error) : 'Fehler', cls: 'err', badge: 'Fehler' };
+      return { text: 'Bereit', cls: '', badge: 'Wartet' };
     }
 
     function render() {
       filesEl.innerHTML = '';
       if (selected.length === 0) {
         fileListWrap.classList.add('hidden');
+        updateActionButtons();
         return;
       }
       fileListWrap.classList.remove('hidden');
+
       let total = 0;
-      selected.forEach((f, index) => {
-        total += f.size;
+      selected.forEach((item) => {
+        total += item.file.size;
         const row = document.createElement('div');
         row.className = 'file';
 
+        const nameWrap = document.createElement('div');
+        nameWrap.className = 'name-wrap';
+
         const name = document.createElement('div');
         name.className = 'name';
-        name.textContent = f.webkitRelativePath || f.name;
+        name.textContent = getPath(item);
+
+        const fileStatus = document.createElement('div');
+        const st = statusLabel(item);
+        fileStatus.className = 'file-status ' + st.cls;
+        fileStatus.textContent = st.text;
+
+        nameWrap.appendChild(name);
+        nameWrap.appendChild(fileStatus);
 
         const meta = document.createElement('div');
         meta.className = 'meta';
 
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + st.cls;
+        badge.textContent = st.badge;
+
         const size = document.createElement('div');
         size.className = 'size';
-        size.textContent = fmtBytes(f.size);
+        size.textContent = fmtBytes(item.file.size);
 
-        const remove = document.createElement('button');
-        remove.className = 'remove';
-        remove.type = 'button';
-        remove.textContent = 'Entfernen';
-        remove.addEventListener('click', () => {
-          selected.splice(index, 1);
-          render();
-        });
-
+        meta.appendChild(badge);
         meta.appendChild(size);
-        meta.appendChild(remove);
-        row.appendChild(name);
+
+        if (!isUploading) {
+          const remove = document.createElement('button');
+          remove.className = 'remove';
+          remove.type = 'button';
+          remove.textContent = 'Entfernen';
+          remove.setAttribute('aria-label', 'Datei entfernen: ' + getPath(item));
+          remove.addEventListener('click', () => {
+            selected = selected.filter(x => x.id !== item.id);
+            if (selected.length === 0) resetUploadSession();
+            render();
+          });
+          meta.appendChild(remove);
+        }
+
+        row.appendChild(nameWrap);
         row.appendChild(meta);
         filesEl.appendChild(row);
       });
-      summaryEl.textContent = selected.length + ' Datei(en), insgesamt ' + fmtBytes(total);
+
+      const done = selected.filter(i => i.status === 'done').length;
+      const failed = selected.filter(i => i.status === 'error').length;
+      const parts = [selected.length + ' Datei(en)', 'insgesamt ' + fmtBytes(total)];
+      if (done) parts.push(done + ' fertig');
+      if (failed) parts.push(failed + ' fehlgeschlagen');
+      summaryEl.textContent = parts.join(' · ');
+      updateActionButtons();
     }
 
     function setStatus(msg, cls) {
-      statusEl.textContent = msg;
+      statusEl.textContent = msg || '';
       statusEl.className = 'status ' + (cls || '');
     }
 
@@ -343,27 +482,189 @@
       resultEl.classList.add('hidden');
       linkBox.textContent = '';
       openLink.href = '#';
+      openLink.removeAttribute('aria-disabled');
       copyNote.textContent = '';
       copyNote.className = 'status';
     }
 
-    pickFiles.addEventListener('click', () => fileInput.click());
-    pickFolder.addEventListener('click', () => folderInput.click());
-    fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
-    folderInput.addEventListener('change', () => { addFiles(folderInput.files); folderInput.value = ''; });
-
-    clearBtn.addEventListener('click', () => {
-      selected = [];
-      render();
-      resetResult();
-      progressWrap.classList.add('hidden');
+    function resetUploadSession() {
+      folderId = null;
+      token = null;
+      downloadPage = null;
       barFill.style.width = '0%';
+      progressWrap.classList.add('hidden');
       setStatus('');
+      resetResult();
+    }
+
+    function addFiles(list) {
+      const incoming = Array.from(list || []);
+      if (!incoming.length) return;
+      const seen = new Set(selected.map(i => fileKey(i.file)));
+      let added = 0;
+      for (const f of incoming) {
+        if (!f) continue;
+        // Skip empty directory placeholders when possible
+        const key = fileKey(f);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        selected.push(makeItem(f));
+        added++;
+      }
+      if (added === 0) {
+        setStatus('Diese Dateien sind bereits in der Auswahl.', '');
+        progressWrap.classList.remove('hidden');
+      } else {
+        // If we were in a finished/error state but add more files, keep current session only if no upload active
+        if (!isUploading && !downloadPage) {
+          // keep existing folder context only if none
+        }
+      }
+      render();
+    }
+    function resetForNewBatch() {
+      selected = [];
+      resetUploadSession();
+      render();
+    }
+
+    function markAllQueued() {
+      selected.forEach(item => {
+        if (item.status !== 'done') {
+          item.status = 'queued';
+          item.error = '';
+          item.uploadedBytes = 0;
+        }
+      });
+    }
+
+    async function traverseEntry(entry, pathPrefix) {
+      if (!entry) return [];
+      if (entry.isFile) {
+        return new Promise((resolve) => {
+          entry.file((file) => {
+            try {
+              const relative = (pathPrefix ? pathPrefix : '') + file.name;
+              // Preserve folder path for display/upload name when possible
+              Object.defineProperty(file, 'webkitRelativePath', {
+                value: relative,
+                configurable: true
+              });
+            } catch (_) { /* ignore */ }
+            resolve([file]);
+          }, () => resolve([]));
+        });
+      }
+      if (entry.isDirectory) {
+        const reader = entry.createReader();
+        const entries = await new Promise((resolve) => {
+          const out = [];
+          const readBatch = () => {
+            reader.readEntries((batch) => {
+              if (!batch || batch.length === 0) resolve(out);
+              else { out.push(...batch); readBatch(); }
+            }, () => resolve(out));
+          };
+          readBatch();
+        });
+        const nested = await Promise.all(entries.map(e => traverseEntry(e, (pathPrefix || '') + entry.name + '/')));
+        return nested.flat();
+      }
+      return [];
+    }
+
+    async function getDroppedFiles(dataTransfer) {
+      const items = dataTransfer && dataTransfer.items ? Array.from(dataTransfer.items) : [];
+      const entries = items.map(it => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
+      if (entries.length) {
+        const filesArrays = await Promise.all(entries.map(e => traverseEntry(e, '')));
+        const files = filesArrays.flat();
+        if (files.length) return files;
+      }
+      return Array.from((dataTransfer && dataTransfer.files) || []);
+    }
+
+    function setBusyState(busy) {
+      isUploading = busy;
+      uploadBtn.disabled = busy;
+      clearBtn.disabled = busy;
+      pickFiles.disabled = busy;
+      pickFolder.disabled = busy;
+      dropzone.setAttribute('aria-disabled', busy ? 'true' : 'false');
+      dropzone.style.pointerEvents = busy ? 'none' : '';
+      dropzone.style.opacity = busy ? '0.7' : '';
+      cancelBtn.classList.toggle('hidden', !busy);
+      updateActionButtons();
+      render();
+    }
+
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        preventDefaults(e);
+        if (!isUploading) dropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      dropzone.addEventListener(evt, (e) => {
+        preventDefaults(e);
+        dropzone.classList.remove('dragover');
+      });
+    });
+    dropzone.addEventListener('drop', async (e) => {
+      if (isUploading) return;
+      if (!resultEl.classList.contains('hidden')) {
+        // starting a fresh batch when adding after completed upload
+        resetForNewBatch();
+      }
+      const files = await getDroppedFiles(e.dataTransfer);
+      if (!files.length) {
+        setStatus('Keine Dateien erkannt. Bitte per Button auswählen.', 'err');
+        progressWrap.classList.remove('hidden');
+        return;
+      }
+      addFiles(files);
+    });
+    dropzone.addEventListener('click', () => { if (!isUploading) fileInput.click(); });
+    dropzone.addEventListener('keydown', (e) => {
+      if (isUploading) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
     });
 
-    function uploadOne(file, folderId, token, onProgress) {
+    pickFiles.addEventListener('click', () => fileInput.click());
+    pickFolder.addEventListener('click', () => folderInput.click());
+
+    fileInput.addEventListener('change', () => {
+      if (!resultEl.classList.contains('hidden')) resetForNewBatch();
+      addFiles(fileInput.files);
+      fileInput.value = '';
+    });
+    folderInput.addEventListener('change', () => {
+      if (!resultEl.classList.contains('hidden')) resetForNewBatch();
+      addFiles(folderInput.files);
+      folderInput.value = '';
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (isUploading) return;
+      resetForNewBatch();
+    });
+
+    newUploadBtn.addEventListener('click', () => {
+      resetForNewBatch();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    function uploadOne(item, onProgress) {
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
+        currentXhr = xhr;
         xhr.open('POST', 'https://upload.gofile.io/uploadfile');
         xhr.upload.onprogress = (e) => {
           if (e.lengthComputable) onProgress(e.loaded, e.total);
@@ -371,77 +672,194 @@
         xhr.onload = () => {
           try {
             const res = JSON.parse(xhr.responseText);
-            if (xhr.status >= 200 && xhr.status < 300 && res.status === 'ok') resolve(res.data);
-            else reject(new Error((res && res.data && (res.data.code || res.data.error || res.status)) || 'Upload fehlgeschlagen'));
+            if (xhr.status >= 200 && xhr.status < 300 && res.status === 'ok') resolve(res.data || {});
+            else {
+              const msg = (res && res.data && (res.data.error || res.data.code || res.data.message)) || (res && res.status) || 'Upload fehlgeschlagen';
+              reject(new Error(typeof msg === 'string' ? msg : 'Upload fehlgeschlagen'));
+            }
           } catch (err) {
             reject(new Error('Ungültige Antwort vom Server'));
           }
         };
         xhr.onerror = () => reject(new Error('Netzwerkfehler beim Upload'));
+        xhr.onabort = () => reject(new Error('Upload abgebrochen'));
         const form = new FormData();
-        form.append('file', file, file.webkitRelativePath || file.name);
+        const path = getPath(item);
+        form.append('file', item.file, path);
         if (folderId) form.append('folderId', folderId);
         if (token) form.append('token', token);
         xhr.send(form);
+      }).finally(() => {
+        if (currentXhr === xhr) currentXhr = null;
       });
     }
 
-    uploadBtn.addEventListener('click', async () => {
-      if (!selected.length) return;
-      uploadBtn.disabled = true;
-      clearBtn.disabled = true;
-      pickFiles.disabled = true;
-      pickFolder.disabled = true;
+    function overallProgress(items, currentItemId, currentLoaded) {
+      let doneBytes = 0;
+      let totalBytes = 0;
+      for (const item of items) {
+        totalBytes += item.file.size;
+        if (item.status === 'done') doneBytes += item.file.size;
+        else if (item.id === currentItemId) doneBytes += Math.min(item.file.size, Math.max(0, currentLoaded || 0));
+      }
+      return { doneBytes, totalBytes: totalBytes || 1 };
+    }
+
+    function updateOverallBar(items, currentItemId, currentLoaded) {
+      const { doneBytes, totalBytes } = overallProgress(items, currentItemId, currentLoaded);
+      const pct = Math.max(0, Math.min(100, (doneBytes / totalBytes) * 100));
+      barFill.style.width = pct.toFixed(1) + '%';
+      return { doneBytes, totalBytes, pct };
+    }
+
+    async function runUpload(onlyFailed) {
+      if (isUploading) return;
+      const queue = selected.filter(item => {
+        if (onlyFailed) return item.status === 'error';
+        return item.status !== 'done';
+      });
+      if (!queue.length) {
+        setStatus('Keine Dateien zum Hochladen.', 'err');
+        progressWrap.classList.remove('hidden');
+        return;
+      }
+
+      // If uploading a fresh full batch after previous success, reset session
+      if (!onlyFailed && selected.every(i => i.status === 'queued') && downloadPage) {
+        folderId = null;
+        token = null;
+        downloadPage = null;
+        resetResult();
+      }
+
+      cancelRequested = false;
       resetResult();
       progressWrap.classList.remove('hidden');
-      barFill.style.width = '0%';
+      setStatus('Upload wird gestartet …');
+      setBusyState(true);
 
-      const totalBytes = selected.reduce((a, f) => a + f.size, 0) || 1;
-      let doneBytes = 0;
-      let folderId = null;
-      let token = null;
-      let downloadPage = null;
+      // Mark queue items as queued (for retry)
+      queue.forEach(item => { item.status = 'queued'; item.error = ''; item.uploadedBytes = 0; });
+      render();
+
+      const totalCount = queue.length;
+      let completedInRun = 0;
 
       try {
-        for (let i = 0; i < selected.length; i++) {
-          const file = selected[i];
-          const label = file.webkitRelativePath || file.name;
-          setStatus('Lade hoch (' + (i + 1) + '/' + selected.length + '): ' + label);
-          const before = doneBytes;
-          const data = await uploadOne(file, folderId, token, (loaded) => {
-            const current = before + loaded;
-            const pct = Math.max(0, Math.min(100, (current / totalBytes) * 100));
-            barFill.style.width = pct.toFixed(1) + '%';
-            setStatus('Lade hoch (' + (i + 1) + '/' + selected.length + '): ' + label + ' — ' + fmtBytes(current) + ' / ' + fmtBytes(totalBytes));
+        for (let i = 0; i < queue.length; i++) {
+          if (cancelRequested) throw new Error('Upload abgebrochen');
+
+          const item = queue[i];
+          item.status = 'uploading';
+          item.error = '';
+          item.uploadedBytes = 0;
+          render();
+
+          const label = getPath(item);
+          setStatus('Lade hoch (' + (i + 1) + '/' + totalCount + '): ' + label);
+          updateOverallBar(selected, item.id, 0);
+
+          const data = await uploadOne(item, (loaded) => {
+            item.uploadedBytes = loaded;
+            const prog = updateOverallBar(selected, item.id, loaded);
+            setStatus('Lade hoch (' + (i + 1) + '/' + totalCount + '): ' + label + ' — ' + fmtBytes(prog.doneBytes) + ' / ' + fmtBytes(prog.totalBytes));
           });
-          doneBytes += file.size;
-          barFill.style.width = Math.max(0, Math.min(100, (doneBytes / totalBytes) * 100)).toFixed(1) + '%';
-          if (!folderId) {
-            folderId = data.parentFolder;
-            token = data.guestToken;
-            downloadPage = data.downloadPage;
-          } else {
-            downloadPage = data.downloadPage || downloadPage;
+
+          item.status = 'done';
+          item.uploadedBytes = item.file.size;
+          completedInRun++;
+          updateOverallBar(selected, null, 0);
+          render();
+
+          if (data) {
+            if (!folderId && (data.parentFolder || data.folderId)) folderId = data.parentFolder || data.folderId;
+            if (!token && (data.guestToken || data.token)) token = data.guestToken || data.token;
+            if (data.downloadPage) downloadPage = data.downloadPage;
+            if (!downloadPage && (data.parentFolderCode || data.parentFolder)) {
+              const code = data.parentFolderCode || data.parentFolder;
+              if (typeof code === 'string' && code) downloadPage = 'https://gofile.io/d/' + code;
+            }
           }
         }
 
+        updateOverallBar(selected, null, 0);
         barFill.style.width = '100%';
-        setStatus('Fertig! Alle Dateien wurden hochgeladen.', 'ok');
+
+        const failed = selected.filter(i => i.status === 'error');
         if (downloadPage) {
           linkBox.textContent = downloadPage;
           openLink.href = downloadPage;
           resultEl.classList.remove('hidden');
+        }
+
+        if (failed.length) {
+          setStatus('Fertig mit Fehlern: ' + (selected.length - failed.length) + ' von ' + selected.length + ' hochgeladen. Du kannst die fehlgeschlagenen Dateien erneut versuchen.', 'err');
         } else {
-          setStatus('Upload abgeschlossen, aber kein Link erhalten.', 'err');
+          setStatus('Fertig! Alle Dateien wurden hochgeladen.', 'ok');
+          if (!downloadPage) {
+            setStatus('Upload abgeschlossen, aber es wurde kein Link vom Server zurückgegeben.', 'err');
+          } else {
+            // Move focus to result for accessibility
+            setTimeout(() => { try { resultEl.focus({ preventScroll: false }); } catch (_) {} }, 50);
+          }
         }
       } catch (err) {
         console.error(err);
-        setStatus('Fehler: ' + (err && err.message ? err.message : err) + '\nBitte nochmal versuchen. Die Auswahl bleibt erhalten.', 'err');
+        const message = err && err.message ? err.message : String(err);
+        // Mark current uploading file as failed (if any)
+        const current = selected.find(i => i.status === 'uploading');
+        if (current) {
+          current.status = 'error';
+          current.error = message;
+        }
+        const wasCancelled = cancelRequested || message.toLowerCase().includes('abgebrochen');
+        updateOverallBar(selected, null, 0);
+        render();
+
+        if (downloadPage) {
+          linkBox.textContent = downloadPage;
+          openLink.href = downloadPage;
+          resultEl.classList.remove('hidden');
+        }
+
+        const failedCount = selected.filter(i => i.status === 'error').length;
+        const doneCount = selected.filter(i => i.status === 'done').length;
+        if (wasCancelled) {
+          setStatus('Upload abgebrochen. ' + doneCount + ' von ' + selected.length + ' Datei(en) waren bereits fertig.' + (downloadPage ? '\nDer bisherige Link ist verfügbar.' : ''), 'err');
+        } else {
+          setStatus('Fehler: ' + message + '\n' + doneCount + ' von ' + selected.length + ' Datei(en) hochgeladen, ' + failedCount + ' fehlgeschlagen.\nDu kannst die fehlgeschlagenen Dateien erneut versuchen.', 'err');
+        }
       } finally {
-        uploadBtn.disabled = false;
-        clearBtn.disabled = false;
-        pickFiles.disabled = false;
-        pickFolder.disabled = false;
+        setBusyState(false);
+        cancelRequested = false;
+      }
+    }
+    uploadBtn.addEventListener('click', async () => {
+      if (!selected.length) {
+        setStatus('Bitte zuerst Dateien oder einen Ordner auswählen.', 'err');
+        progressWrap.classList.remove('hidden');
+        return;
+      }
+      const pending = selected.filter(i => i.status !== 'done');
+      if (!pending.length) {
+        setStatus('Alle ausgewählten Dateien wurden bereits hochgeladen.', 'ok');
+        progressWrap.classList.remove('hidden');
+        return;
+      }
+      await runUpload(false);
+    });
+
+    retryBtn.addEventListener('click', async () => {
+      if (!hasFailures()) return;
+      await runUpload(true);
+    });
+
+    cancelBtn.addEventListener('click', () => {
+      if (!isUploading) return;
+      cancelRequested = true;
+      setStatus('Abbruch wird angefordert …');
+      if (currentXhr) {
+        try { currentXhr.abort(); } catch (_) {}
       }
     });
 
@@ -453,16 +871,52 @@
         copyNote.textContent = 'Link wurde kopiert.';
         copyNote.className = 'status ok';
       } catch {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        copyNote.textContent = 'Link wurde kopiert.';
-        copyNote.className = 'status ok';
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'absolute';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          if (!ok) throw new Error('copy failed');
+          copyNote.textContent = 'Link wurde kopiert.';
+          copyNote.className = 'status ok';
+        } catch {
+          copyNote.textContent = 'Kopieren nicht möglich. Bitte Link manuell markieren.';
+          copyNote.className = 'status err';
+        }
       }
     });
+
+    // Respect reduced-motion / save-data preferences for background video
+    function setupBackgroundVideo() {
+      if (!bgVideo) return;
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const saveData = !!(connection && connection.saveData);
+      const slowConnection = !!(connection && /2g/.test(connection.effectiveType || ''));
+
+      if (reduceMotion || saveData || slowConnection) {
+        try { bgVideo.pause(); } catch (_) {}
+        bgVideo.removeAttribute('autoplay');
+        bgVideo.preload = 'none';
+        // Keep poster-less fallback: hide video, dark background remains
+        bgVideo.style.display = 'none';
+        return;
+      }
+      // Load/play when appropriate
+      const playPromise = bgVideo.play && bgVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Autoplay may be blocked; ignore silently
+        });
+      }
+    }
+
+    setupBackgroundVideo();
   </script>
 </body>
 </html>
