@@ -5,195 +5,186 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dateien an Liam senden</title>
   <style>
-    :root {
-      --bg: #0f1115;
-      --card: #171a21;
-      --card2: #1d2230;
-      --text: #eef2f7;
-      --muted: #a7b0bf;
-      --accent: #7c9cff;
-      --accent2: #9b7cff;
-      --ok: #4cc38a;
-      --err: #ff6b6b;
-      --border: #2a3142;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
-      background: radial-gradient(1200px 600px at 20% -10%, #223055 0%, transparent 60%),
-                  radial-gradient(900px 500px at 100% 0%, #2a1f4a 0%, transparent 55%),
-                  var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px;
-    }
-    .wrap { max-width: 860px; margin: 0 auto; }
-    .hero { margin: 20px 0 24px; }
-    h1 { margin: 0 0 10px; font-size: clamp(28px, 5vw, 42px); line-height: 1.1; }
-    .hero p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
-    .card {
-      background: rgba(23,26,33,0.92);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #111111;
       padding: 20px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
-      backdrop-filter: blur(6px);
+      line-height: 1.4;
     }
-    .drop {
-      border: 2px dashed #44506d;
-      border-radius: 16px;
-      padding: 34px 20px;
-      text-align: center;
-      background: linear-gradient(180deg, rgba(124,156,255,0.06), rgba(155,124,255,0.03));
-      transition: 0.2s ease;
-      cursor: pointer;
+    .wrap {
+      max-width: 700px;
+      margin: 0 auto;
     }
-    .drop.dragover { border-color: var(--accent); background: rgba(124,156,255,0.12); transform: scale(1.01); }
-    .drop .icon { font-size: 40px; margin-bottom: 10px; }
-    .drop h2 { margin: 0 0 8px; font-size: 22px; }
-    .drop p { margin: 0; color: var(--muted); }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; justify-content: center; }
-    button, .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--card2);
-      color: var(--text);
-      padding: 12px 16px;
+    h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+    p {
+      margin: 0 0 16px;
+      color: #333;
+    }
+    .box {
+      border: 1px solid #d9d9d9;
       border-radius: 10px;
-      font-size: 15px;
+      padding: 16px;
+      background: #fff;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 8px;
+    }
+    button {
+      appearance: none;
+      border: 1px solid #999;
+      background: #f5f5f5;
+      color: #111;
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 16px;
       cursor: pointer;
-      transition: 0.15s ease;
+      min-width: 180px;
     }
-    button:hover { border-color: #4a5878; transform: translateY(-1px); }
     button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      border-color: transparent;
-      color: white;
-      font-weight: 600;
+      background: #1f6feb;
+      color: #fff;
+      border-color: #1f6feb;
+      font-weight: bold;
     }
-    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .small {
+      font-size: 14px;
+      color: #555;
+      margin-top: 8px;
+    }
     .hidden { display: none !important; }
-    .filelist { margin-top: 18px; }
-    .filelist h3 { margin: 0 0 10px; font-size: 16px; color: var(--muted); font-weight: 600; }
-    .files {
+    .list {
+      margin-top: 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
       max-height: 260px;
       overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #12151c;
     }
     .file {
       display: flex;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 10px 12px;
-      border-bottom: 1px solid #1f2532;
+      border-bottom: 1px solid #eee;
       font-size: 14px;
     }
     .file:last-child { border-bottom: none; }
-    .file .name { word-break: break-word; }
-    .file .size { color: var(--muted); white-space: nowrap; }
-    .summary { margin-top: 10px; color: var(--muted); font-size: 14px; }
-    .progress-wrap { margin-top: 18px; }
-    .bar {
+    .name { word-break: break-word; }
+    .size { color: #555; white-space: nowrap; }
+    .summary { margin-top: 10px; font-size: 14px; color: #333; }
+    .progress {
+      margin-top: 16px;
       width: 100%;
-      height: 12px;
-      background: #10131a;
-      border: 1px solid var(--border);
-      border-radius: 999px;
+      height: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #f0f0f0;
       overflow: hidden;
     }
-    .bar > div {
+    .bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), #6ee7b7);
-      transition: width 0.15s ease;
+      background: #1f6feb;
     }
-    .status { margin-top: 10px; color: var(--muted); font-size: 14px; min-height: 20px; white-space: pre-wrap; }
-    .result {
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 12px;
-      background: rgba(76, 195, 138, 0.08);
-      border: 1px solid rgba(76, 195, 138, 0.35);
-    }
-    .result h3 { margin: 0 0 8px; color: #8be0b8; }
-    .linkrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-    .linkbox {
-      flex: 1;
-      min-width: 220px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #0f131a;
-      border: 1px solid var(--border);
-      color: var(--text);
+    .status {
+      margin-top: 10px;
       font-size: 14px;
-      word-break: break-all;
+      color: #333;
+      white-space: pre-wrap;
+      min-height: 20px;
     }
-    a.link { color: #aecdff; }
-    .note { margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
-    .footer { margin-top: 18px; color: #7f8a9d; font-size: 12px; text-align: center; }
-    .err { color: var(--err); }
-    .ok { color: var(--ok); }
+    .status.err { color: #b00020; }
+    .status.ok { color: #0a7a33; }
+    .result {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid #b7d7c2;
+      background: #f3fbf6;
+      border-radius: 8px;
+    }
+    .linkbox {
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      background: #fff;
+      word-break: break-all;
+      font-size: 14px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    a.btnlink {
+      display: inline-block;
+      padding: 14px 16px;
+      border: 1px solid #999;
+      border-radius: 8px;
+      background: #f5f5f5;
+      color: #111;
+      text-decoration: none;
+      font-size: 16px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <div class="hero">
-      <h1>📦 Dateien an Liam senden</h1>
-      <p>Hier kannst du mir beliebige Dateien (egal welches Format) oder ganze Ordner schicken. Einfach auswählen oder per Drag &amp; Drop reinziehen.</p>
-    </div>
+    <h1>Dateien an Liam senden</h1>
+    <p>Du kannst hier einzelne Dateien oder einen ganzen Ordner auswählen und an Liam senden.</p>
 
-    <div class="card">
-      <div id="drop" class="drop" tabindex="0">
-        <div class="icon">⬆️</div>
-        <h2>Dateien oder Ordner hier ablegen</h2>
-        <p>oder unten auswählen</p>
-        <div class="actions">
-          <button id="pickFiles" type="button">Dateien auswählen</button>
-          <button id="pickFolder" type="button">Ordner auswählen</button>
-        </div>
+    <div class="box">
+      <p><strong>Schritt 1:</strong> Dateien oder Ordner auswählen</p>
+      <div class="buttons">
+        <button id="pickFiles" type="button">Dateien auswählen</button>
+        <button id="pickFolder" type="button">Ganzen Ordner auswählen</button>
       </div>
+      <div class="small">Auf iPad/iPhone: bitte die Buttons benutzen (nicht Drag &amp; Drop). „Ganzen Ordner auswählen“ lädt alle Dateien aus dem Ordner hoch.</div>
 
       <input id="fileInput" type="file" multiple class="hidden">
       <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden">
 
-      <div id="fileListWrap" class="filelist hidden">
-        <h3>Ausgewählte Dateien</h3>
-        <div id="files" class="files"></div>
+      <div id="fileListWrap" class="hidden">
+        <p style="margin-top:16px;"><strong>Ausgewählte Dateien:</strong></p>
+        <div id="files" class="list"></div>
         <div id="summary" class="summary"></div>
-        <div class="actions" style="justify-content:flex-start; margin-top:14px;">
-          <button id="uploadBtn" class="primary" type="button">An Liam senden</button>
+        <div class="buttons">
+          <button id="uploadBtn" class="primary" type="button">Hochladen / An Liam senden</button>
           <button id="clearBtn" type="button">Auswahl leeren</button>
         </div>
       </div>
 
-      <div id="progressWrap" class="progress-wrap hidden">
-        <div class="bar"><div id="barFill"></div></div>
+      <div id="progressWrap" class="hidden">
+        <div class="progress"><div id="barFill" class="bar"></div></div>
         <div id="status" class="status"></div>
       </div>
 
       <div id="result" class="result hidden">
-        <h3>✅ Upload fertig</h3>
-        <div>Dein Download-Link (bitte an Liam senden/teilen):</div>
-        <div class="linkrow">
-          <div id="linkBox" class="linkbox"></div>
+        <strong>Fertig.</strong>
+        <div style="margin-top:6px;">Bitte diesen Link an Liam schicken:</div>
+        <div id="linkBox" class="linkbox"></div>
+        <div class="row">
           <button id="copyBtn" type="button">Link kopieren</button>
-          <a id="openLink" class="btn link" href="#" target="_blank" rel="noopener">Link öffnen</a>
+          <a id="openLink" class="btnlink" href="#" target="_blank" rel="noopener">Link öffnen</a>
         </div>
         <div id="copyNote" class="status"></div>
       </div>
-
-      <div class="note">
-        <strong>Hinweis:</strong> Die Dateien werden über GoFile hochgeladen und als Download-Link bereitgestellt. Für „ganze Ordner“ wird der Ordnerinhalt (alle Dateien) hochgeladen.
-      </div>
     </div>
-
-    <div class="footer">Gehostet über GitHub Pages</div>
   </div>
   <script>
-    const drop = document.getElementById('drop');
     const pickFiles = document.getElementById('pickFiles');
     const pickFolder = document.getElementById('pickFolder');
     const fileInput = document.getElementById('fileInput');
@@ -228,7 +219,7 @@
 
     function addFiles(list) {
       const seen = new Set(selected.map(fileKey));
-      for (const f of list) {
+      for (const f of Array.from(list || [])) {
         const k = fileKey(f);
         if (!seen.has(k)) {
           selected.push(f);
@@ -273,15 +264,11 @@
       linkBox.textContent = '';
       openLink.href = '#';
       copyNote.textContent = '';
+      copyNote.className = 'status';
     }
 
-    pickFiles.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
-    pickFolder.addEventListener('click', (e) => { e.stopPropagation(); folderInput.click(); });
-    drop.addEventListener('click', (e) => {
-      if (e.target.closest('button')) return;
-      fileInput.click();
-    });
-
+    pickFiles.addEventListener('click', () => fileInput.click());
+    pickFolder.addEventListener('click', () => folderInput.click());
     fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
     folderInput.addEventListener('change', () => { addFiles(folderInput.files); folderInput.value = ''; });
 
@@ -294,66 +281,6 @@
       setStatus('');
     });
 
-    ['dragenter','dragover'].forEach(evt => {
-      drop.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); drop.classList.add('dragover'); });
-    });
-    ['dragleave','drop'].forEach(evt => {
-      drop.addEventListener(evt, (e) => { e.preventDefault(); e.stopPropagation(); drop.classList.remove('dragover'); });
-    });
-
-    async function traverseEntry(entry, pathPrefix) {
-      if (entry.isFile) {
-        return await new Promise((resolve) => {
-          entry.file((file) => {
-            // Preserve relative path for folder drops
-            const rel = (pathPrefix || '') + file.name;
-            Object.defineProperty(file, 'webkitRelativePath', { value: rel, configurable: true });
-            resolve([file]);
-          }, () => resolve([]));
-        });
-      }
-      if (entry.isDirectory) {
-        const reader = entry.createReader();
-        const entries = await new Promise((resolve) => {
-          const all = [];
-          const readBatch = () => {
-            reader.readEntries((batch) => {
-              if (!batch.length) resolve(all);
-              else { all.push(...batch); readBatch(); }
-            }, () => resolve(all));
-          };
-          readBatch();
-        });
-        const out = [];
-        for (const ent of entries) {
-          const sub = await traverseEntry(ent, (pathPrefix || '') + entry.name + '/');
-          out.push(...sub);
-        }
-        return out;
-      }
-      return [];
-    }
-
-    drop.addEventListener('drop', async (e) => {
-      const items = e.dataTransfer && e.dataTransfer.items;
-      if (items && items.length && items[0].webkitGetAsEntry) {
-        const entries = [];
-        for (const item of items) {
-          const ent = item.webkitGetAsEntry ? item.webkitGetAsEntry() : null;
-          if (ent) entries.push(ent);
-        }
-        const collected = [];
-        for (const ent of entries) {
-          if (ent.isFile) {
-            collected.push(...await traverseEntry(ent, ''));
-          } else if (ent.isDirectory) {
-            collected.push(...await traverseEntry(ent, ''));
-          }
-        }
-        if (collected.length) { addFiles(collected); return; }
-      }
-      if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
-    });
     function uploadOne(file, folderId, token, onProgress) {
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
@@ -365,7 +292,7 @@
           try {
             const res = JSON.parse(xhr.responseText);
             if (xhr.status >= 200 && xhr.status < 300 && res.status === 'ok') resolve(res.data);
-            else reject(new Error((res && res.data && (res.data.code || res.data.error)) || 'Upload fehlgeschlagen'));
+            else reject(new Error((res && res.data && (res.data.code || res.data.error || res.status)) || 'Upload fehlgeschlagen'));
           } catch (err) {
             reject(new Error('Ungültige Antwort vom Server'));
           }
@@ -401,7 +328,7 @@
           const label = file.webkitRelativePath || file.name;
           setStatus('Lade hoch (' + (i + 1) + '/' + selected.length + '): ' + label);
           const before = doneBytes;
-          const data = await uploadOne(file, folderId, token, (loaded, total) => {
+          const data = await uploadOne(file, folderId, token, (loaded) => {
             const current = before + loaded;
             const pct = Math.max(0, Math.min(100, (current / totalBytes) * 100));
             barFill.style.width = pct.toFixed(1) + '%';
@@ -429,7 +356,7 @@
         }
       } catch (err) {
         console.error(err);
-        setStatus('Fehler: ' + (err && err.message ? err.message : err) + '\nDu kannst es erneut versuchen (bereits ausgewählte Dateien bleiben erhalten).', 'err');
+        setStatus('Fehler: ' + (err && err.message ? err.message : err) + '\nBitte nochmal versuchen. Die Auswahl bleibt erhalten.', 'err');
       } finally {
         uploadBtn.disabled = false;
         clearBtn.disabled = false;
@@ -443,7 +370,7 @@
       if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
-        copyNote.textContent = 'Link kopiert.';
+        copyNote.textContent = 'Link wurde kopiert.';
         copyNote.className = 'status ok';
       } catch {
         const ta = document.createElement('textarea');
@@ -452,7 +379,7 @@
         ta.select();
         document.execCommand('copy');
         ta.remove();
-        copyNote.textContent = 'Link kopiert.';
+        copyNote.textContent = 'Link wurde kopiert.';
         copyNote.className = 'status ok';
       }
     });
