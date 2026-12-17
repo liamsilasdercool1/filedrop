@@ -113,14 +113,27 @@
     .file {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 12px;
       padding: 10px 12px;
       border-bottom: 1px solid rgba(0,0,0,0.07);
       font-size: 14px;
     }
     .file:last-child { border-bottom: none; }
-    .name { word-break: break-word; }
+    .name { word-break: break-word; flex: 1; }
+    .meta { display: flex; align-items: center; gap: 10px; }
     .size { color: #555; white-space: nowrap; }
+    .remove {
+      border: 1px solid rgba(0,0,0,0.15);
+      background: rgba(255,255,255,0.8);
+      color: #333;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .remove:hover { background: #fff; }
     .summary { margin-top: 10px; font-size: 14px; color: #333; }
     .progress {
       margin-top: 16px;
@@ -180,13 +193,15 @@
     }
     @media (max-width: 600px) {
       .card { padding: 20px; }
-      button, a.btnlink { width: 100%; min-width: 0; }
+      .buttons button, .row button, .row a.btnlink { width: 100%; min-width: 0; }
+      .file { align-items: flex-start; flex-direction: column; }
+      .meta { width: 100%; justify-content: space-between; }
     }
   </style>
 </head>
 <body>
   <video class="bg-video" autoplay muted loop playsinline preload="auto">
-    <source src="bg.mp4" type="video/mp4">
+    <source src="bg.webm" type="video/webm">
   </video>
   <div class="overlay"></div>
 
@@ -285,20 +300,37 @@
       }
       fileListWrap.classList.remove('hidden');
       let total = 0;
-      for (const f of selected) {
+      selected.forEach((f, index) => {
         total += f.size;
         const row = document.createElement('div');
         row.className = 'file';
+
         const name = document.createElement('div');
         name.className = 'name';
         name.textContent = f.webkitRelativePath || f.name;
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+
         const size = document.createElement('div');
         size.className = 'size';
         size.textContent = fmtBytes(f.size);
+
+        const remove = document.createElement('button');
+        remove.className = 'remove';
+        remove.type = 'button';
+        remove.textContent = 'Entfernen';
+        remove.addEventListener('click', () => {
+          selected.splice(index, 1);
+          render();
+        });
+
+        meta.appendChild(size);
+        meta.appendChild(remove);
         row.appendChild(name);
-        row.appendChild(size);
+        row.appendChild(meta);
         filesEl.appendChild(row);
-      }
+      });
       summaryEl.textContent = selected.length + ' Datei(en), insgesamt ' + fmtBytes(total);
     }
 
