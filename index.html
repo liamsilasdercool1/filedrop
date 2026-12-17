@@ -6,78 +6,116 @@
   <title>Dateien an Liam senden</title>
   <style>
     * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
     body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #ffffff;
-      color: #111111;
-      padding: 20px;
-      line-height: 1.4;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: #111;
+      background: #1a1a1a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      z-index: 1;
     }
     .wrap {
-      max-width: 700px;
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
       margin: 0 auto;
+      padding: 32px 18px 40px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+    .card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.55);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.25);
     }
     h1 {
-      margin: 0 0 10px;
-      font-size: 28px;
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
     }
-    p {
-      margin: 0 0 16px;
+    .sub {
+      margin: 0 0 22px;
       color: #333;
+      font-size: 16px;
     }
-    .box {
-      border: 1px solid #d9d9d9;
-      border-radius: 10px;
-      padding: 16px;
-      background: #fff;
+    .label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
     .buttons {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin: 12px 0 8px;
+      gap: 12px;
+      margin-bottom: 10px;
     }
     button {
       appearance: none;
-      border: 1px solid #999;
-      background: #f5f5f5;
+      border: 1px solid rgba(0,0,0,0.15);
+      background: rgba(255,255,255,0.75);
       color: #111;
-      padding: 14px 16px;
-      border-radius: 8px;
+      padding: 14px 18px;
+      border-radius: 12px;
       font-size: 16px;
       cursor: pointer;
-      min-width: 180px;
+      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+      min-width: 190px;
     }
+    button:hover { transform: translateY(-1px); background: rgba(255,255,255,0.95); }
+    button:active { transform: translateY(0); }
     button.primary {
-      background: #1f6feb;
+      background: #111;
       color: #fff;
-      border-color: #1f6feb;
-      font-weight: bold;
+      border-color: #111;
+      font-weight: 600;
     }
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .small {
+    button.primary:hover { background: #333; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .hint {
+      margin: 6px 0 0;
       font-size: 14px;
-      color: #555;
-      margin-top: 8px;
+      color: #444;
     }
     .hidden { display: none !important; }
+    .section { margin-top: 22px; }
     .list {
-      margin-top: 16px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 12px;
       max-height: 260px;
       overflow: auto;
+      background: rgba(255,255,255,0.6);
     }
     .file {
       display: flex;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       padding: 10px 12px;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid rgba(0,0,0,0.07);
       font-size: 14px;
     }
     .file:last-child { border-bottom: none; }
@@ -87,16 +125,17 @@
     .progress {
       margin-top: 16px;
       width: 100%;
-      height: 14px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      background: #f0f0f0;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.1);
       overflow: hidden;
     }
     .bar {
       height: 100%;
       width: 0%;
-      background: #1f6feb;
+      background: linear-gradient(90deg, #111, #5a7cff);
+      border-radius: 999px;
+      transition: width 0.15s ease;
     }
     .status {
       margin-top: 10px;
@@ -108,18 +147,18 @@
     .status.err { color: #b00020; }
     .status.ok { color: #0a7a33; }
     .result {
-      margin-top: 16px;
-      padding: 14px;
-      border: 1px solid #b7d7c2;
-      background: #f3fbf6;
-      border-radius: 8px;
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid rgba(10, 122, 51, 0.2);
+      background: rgba(240, 255, 246, 0.9);
+      border-radius: 14px;
     }
     .linkbox {
-      margin-top: 8px;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      background: #fff;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid rgba(0,0,0,0.12);
+      border-radius: 10px;
+      background: rgba(255,255,255,0.9);
       word-break: break-all;
       font-size: 14px;
     }
@@ -127,53 +166,62 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
     a.btnlink {
       display: inline-block;
-      padding: 14px 16px;
-      border: 1px solid #999;
-      border-radius: 8px;
-      background: #f5f5f5;
+      padding: 14px 18px;
+      border: 1px solid rgba(0,0,0,0.15);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.75);
       color: #111;
       text-decoration: none;
       font-size: 16px;
     }
+    @media (max-width: 600px) {
+      .card { padding: 20px; }
+      button, a.btnlink { width: 100%; min-width: 0; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Dateien an Liam senden</h1>
-    <p>Du kannst hier einzelne Dateien oder einen ganzen Ordner auswählen und an Liam senden.</p>
+  <video class="bg-video" autoplay muted loop playsinline preload="auto">
+    <source src="black-white-ink-flow-live-wallpaper-wallsflow-com.mp4" type="video/mp4">
+  </video>
+  <div class="overlay"></div>
 
-    <div class="box">
-      <p><strong>Schritt 1:</strong> Dateien oder Ordner auswählen</p>
+  <div class="wrap">
+    <div class="card">
+      <h1>Dateien an Liam senden</h1>
+      <p class="sub">Dateien oder ganze Ordner hochladen. Jedes Format ist möglich.</p>
+
+      <div class="label">1. Auswählen</div>
       <div class="buttons">
         <button id="pickFiles" type="button">Dateien auswählen</button>
         <button id="pickFolder" type="button">Ganzen Ordner auswählen</button>
       </div>
-      <div class="small">Auf iPad/iPhone: bitte die Buttons benutzen (nicht Drag &amp; Drop). „Ganzen Ordner auswählen“ lädt alle Dateien aus dem Ordner hoch.</div>
+      <p class="hint">Für iPad/iPhone: einfach die Buttons benutzen. Beim Ordner im Dateidialog den Ordner auswählen und dann auf „Öffnen“ tippen (nicht in den Ordner hineingehen).</p>
 
       <input id="fileInput" type="file" multiple class="hidden">
       <input id="folderInput" type="file" webkitdirectory directory multiple class="hidden">
 
-      <div id="fileListWrap" class="hidden">
-        <p style="margin-top:16px;"><strong>Ausgewählte Dateien:</strong></p>
+      <div id="fileListWrap" class="section hidden">
+        <div class="label">Ausgewählte Dateien</div>
         <div id="files" class="list"></div>
         <div id="summary" class="summary"></div>
-        <div class="buttons">
-          <button id="uploadBtn" class="primary" type="button">Hochladen / An Liam senden</button>
+        <div class="buttons" style="margin-top:14px;">
+          <button id="uploadBtn" class="primary" type="button">Hochladen</button>
           <button id="clearBtn" type="button">Auswahl leeren</button>
         </div>
       </div>
 
-      <div id="progressWrap" class="hidden">
+      <div id="progressWrap" class="section hidden">
         <div class="progress"><div id="barFill" class="bar"></div></div>
         <div id="status" class="status"></div>
       </div>
 
       <div id="result" class="result hidden">
-        <strong>Fertig.</strong>
+        <strong>Fertig hochgeladen</strong>
         <div style="margin-top:6px;">Bitte diesen Link an Liam schicken:</div>
         <div id="linkBox" class="linkbox"></div>
         <div class="row">
